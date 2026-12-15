@@ -1,5 +1,14 @@
 [
   {
+    "id": "gpt-6-3-astra-ultra",
+    "model": "GPT-6.3 Astra",
+    "thinking": "ultra",
+    "harness": "Codex",
+    "provider": "OpenAI",
+    "file": "packages/bots/gpt-6-3-astra-ultra.js",
+    "provenance": "iterative"
+  },
+  {
     "id": "fable-5-2-max",
     "model": "Fable 5.2",
     "thinking": "max",
