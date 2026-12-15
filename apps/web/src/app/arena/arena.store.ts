@@ -213,8 +213,15 @@ export class ArenaStore extends NgSimpleStateBaseSignalStore<ArenaState> {
    */
   private async loadOpening(): Promise<void> {
     let replay: Replay | null = null;
+    const hashes = this.bots.builtins.slice(0, 2).map((bot) => digest(bot.source));
+    // The address changes with the match, so a cached file of the previous one is never used.
+    const version = [
+      ...hashes.map((h) => h.slice(0, 8)),
+      String(OPENING.seed),
+      String(OPENING.mirrored),
+    ].join('-');
     try {
-      const response = await fetch(siteUrl(OPENING.replay));
+      const response = await fetch(`${siteUrl(OPENING.replay)}?v=${version}`);
       if (response.ok) replay = parseReplay(await response.text());
     } catch {
       replay = null;
@@ -228,13 +235,12 @@ export class ArenaStore extends NgSimpleStateBaseSignalStore<ArenaState> {
       operation === 'resimulate'
     )
       return;
-    const pair = this.bots.builtins.slice(0, 2);
     const current =
       replay?.engineVersion === ENGINE_VERSION &&
       replay.seed === OPENING.seed &&
       replay.mirrored === OPENING.mirrored &&
       replay.bots.length === 2 &&
-      replay.bots.every((bot, i) => bot.codeSha256 === digest(pair[i]?.source ?? ''));
+      replay.bots.every((bot, i) => bot.codeSha256 === hashes[i]);
     if (replay && current) this.loadReplay(replay, true);
     else this.startOpening();
   }

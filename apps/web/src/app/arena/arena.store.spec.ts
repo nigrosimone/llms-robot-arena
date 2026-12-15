@@ -314,6 +314,14 @@ describe('ArenaStore', () => {
       expect(store.loading()).toBeNull();
     });
 
+    it('asks for the replay of the current controllers, not a cached older one', () => {
+      serve('', 404);
+      store.arm();
+      const url = vi.mocked(fetch).mock.calls[0]?.[0] as string;
+      for (const bot of bots.builtins.slice(0, 2))
+        expect(url).toContain(digest(bot.source).slice(0, 8));
+    });
+
     it('simulates the home match when the built one is stale or missing', async () => {
       serve(openingReplay([bots.builtins[1]!.source, bots.builtins[0]!.source]));
       store.arm();
